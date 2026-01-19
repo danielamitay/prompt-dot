@@ -1,0 +1,34 @@
+.block-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.block-list-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--vscode-descriptionForeground, #888);
+}
+
+.block-list-empty p {
+  margin-bottom: 16px;
+}
+
+.add-block-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  margin-top: 8px;
+  border: 1px dashed var(--vscode-panel-border, #444);
+  background: transparent;
+  color: var(--vscode-textLink-foreground, #3794ff);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.add-block-btn:hover {
+  border-color: var(--vscode-textLink-foreground, #3794ff);
+  background-color: var(--vscode-textLink-foreground, #3794ff);
+  background-color: rgba(55, 148, 255, 0.1);
+}

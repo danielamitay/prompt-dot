@@ -1,0 +1,113 @@
+.block {
+  border: 1px solid var(--vscode-panel-border, #444);
+  border-radius: 4px;
+  background-color: var(--vscode-editor-background);
+  margin-bottom: 12px;
+}
+
+.block-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--vscode-panel-border, #444);
+  background-color: var(--vscode-sideBar-background, rgba(255, 255, 255, 0.03));
+}
+
+.block-drag-handle {
+  cursor: grab;
+  color: var(--vscode-descriptionForeground, #888);
+  display: flex;
+  align-items: center;
+}
+
+.block-drag-handle:active {
+  cursor: grabbing;
+}
+
+.block-name-input {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--vscode-input-border, #444);
+  background-color: var(--vscode-input-background, #1e1e1e);
+  color: var(--vscode-input-foreground, #fff);
+  border-radius: 3px;
+  outline: none;
+}
+
+.block-name-input:focus {
+  border-color: var(--vscode-focusBorder, #007acc);
+}
+
+.block-name-input::placeholder {
+  color: var(--vscode-input-placeholderForeground, #666);
+}
+
+.block-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.block-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, #888);
+  border-radius: 3px;
+}
+
+.block-action-btn:hover:not(:disabled) {
+  background-color: var(--vscode-toolbar-hoverBackground, rgba(255, 255, 255, 0.1));
+  color: var(--vscode-foreground, #fff);
+}
+
+.block-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.block-action-btn-delete:hover:not(:disabled) {
+  background-color: var(--vscode-inputValidation-errorBackground, rgba(255, 0, 0, 0.2));
+  color: var(--vscode-errorForeground, #f48771);
+}
+
+.block-body {
+  padding: 12px;
+}
+
+.block-text-editor {
+  width: 100%;
+  min-height: 80px;
+  padding: 8px;
+  border: 1px solid var(--vscode-input-border, #444);
+  background-color: var(--vscode-input-background, #1e1e1e);
+  color: var(--vscode-input-foreground, #fff);
+  border-radius: 3px;
+  resize: none;
+  outline: none;
+  line-height: 1.5;
+}
+
+.block-text-editor:focus {
+  border-color: var(--vscode-focusBorder, #007acc);
+}
+
+.block-text-editor::placeholder {
+  color: var(--vscode-input-placeholderForeground, #666);
+}
+
+.block-footer {
+  padding: 8px 12px;
+  border-top: 1px solid var(--vscode-panel-border, #444);
+  background-color: var(--vscode-sideBar-background, rgba(255, 255, 255, 0.03));
+}
+
+.block-signature {
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground, #888);
+}

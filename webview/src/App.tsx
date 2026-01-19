@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useVSCodeApi } from './hooks/useVSCodeApi';
+import { BlockList } from './components/BlockList';
 import type { PromptDotMetadata, ExtensionToWebviewMessage } from './types';
+import './App.css';
 
 function App() {
   const vscode = useVSCodeApi();
@@ -35,29 +37,17 @@ function App() {
   );
 
   if (!metadata) {
-    return <div className="loading">Loading...</div>;
+    return (
+      <div className="app-loading">
+        <div className="loading-spinner" />
+        <span>Loading...</span>
+      </div>
+    );
   }
 
   return (
     <div className="app">
-      <h2>PromptDot Editor</h2>
-      <p>Blocks: {metadata.blocks.length}</p>
-      <pre>{JSON.stringify(metadata, null, 2)}</pre>
-      <button
-        onClick={() => {
-          const newBlock = {
-            id: crypto.randomUUID(),
-            name: '',
-            text: 'New block',
-          };
-          updateMetadata({
-            ...metadata,
-            blocks: [...metadata.blocks, newBlock],
-          });
-        }}
-      >
-        Add Block
-      </button>
+      <BlockList metadata={metadata} onUpdate={updateMetadata} />
     </div>
   );
 }
