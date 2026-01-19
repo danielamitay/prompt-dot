@@ -7,6 +7,21 @@
   overflow: hidden;
 }
 
+.block-new {
+  animation: slideInFromLeft 0.2s ease-out;
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .block-dragging {
   opacity: 0.5;
 }

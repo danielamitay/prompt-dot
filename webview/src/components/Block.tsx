@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { Block as BlockType } from '../types';
+import { ConfirmDialog } from './ConfirmDialog';
 import './Block.css';
 
 interface BlockProps {
@@ -9,8 +10,8 @@ interface BlockProps {
   onDuplicate: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
-  onDragOver: () => void;
   isDragging: boolean;
+  isNew: boolean;
 }
 
 export function Block({
@@ -20,14 +21,24 @@ export function Block({
   onDuplicate,
   onDragStart,
   onDragEnd,
-  onDragOver,
   isDragging,
+  isNew,
 }: BlockProps) {
   const blockRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [localText, setLocalText] = useState(block.text);
   const [localName, setLocalName] = useState(block.name);
   const [canDrag, setCanDrag] = useState(false);
+  const [showNewAnimation, setShowNewAnimation] = useState(isNew);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  // Clear new animation after it plays
+  useEffect(() => {
+    if (showNewAnimation) {
+      const timer = setTimeout(() => setShowNewAnimation(false), 200);
+      return () => clearTimeout(timer);
+    }
+  }, [showNewAnimation]);
 
   // Sync local state when block changes externally
   useEffect(() => {
@@ -54,10 +65,14 @@ export function Block({
     onUpdate({ ...block, name: value });
   };
 
+  const classNames = ['block'];
+  if (isDragging) classNames.push('block-dragging');
+  if (showNewAnimation) classNames.push('block-new');
+
   return (
     <div
       ref={blockRef}
-      className={`block ${isDragging ? 'block-dragging' : ''}`}
+      className={classNames.join(' ')}
       draggable={canDrag}
       onDragStart={(e) => {
         if (blockRef.current) {
@@ -70,10 +85,6 @@ export function Block({
       onDragEnd={() => {
         setCanDrag(false);
         onDragEnd();
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-        onDragOver();
       }}
     >
       <div className="block-header">
@@ -111,7 +122,7 @@ export function Block({
           </button>
           <button
             className="block-action-btn block-action-btn-delete"
-            onClick={onDelete}
+            onClick={() => setShowDeleteConfirm(true)}
             title="Delete"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -131,6 +142,18 @@ export function Block({
           rows={3}
         />
       </div>
+
+      {showDeleteConfirm && (
+        <ConfirmDialog
+          message="Delete this block?"
+          description="This action cannot be undone."
+          onConfirm={() => {
+            setShowDeleteConfirm(false);
+            onDelete();
+          }}
+          onCancel={() => setShowDeleteConfirm(false)}
+        />
+      )}
     </div>
   );
 }
