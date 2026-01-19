@@ -5,8 +5,9 @@
       "name": "Run Extension",
       "type": "extensionHost",
       "request": "launch",
+      "runtimeExecutable": "${execPath}",
       "args": [
-        "--disable-other-extensions",
+        "--extensionDevelopmentPath=${workspaceFolder}",
         "${workspaceFolder}/examples"
       ],
       "outFiles": ["${workspaceFolder}/out/**/*.js"],
