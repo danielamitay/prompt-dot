@@ -1,0 +1,16 @@
+src/
+webview/src/
+webview/node_modules/
+**/*.ts
+!out/**/*.js
+**/*.map
+node_modules/
+.vscode/
+.vscode-test/
+*.tsbuildinfo
+.gitignore
+esbuild.js
+tsconfig.json
+PLAN.md
+AGENTS.md
+CLAUDE.md

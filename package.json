@@ -1,0 +1,73 @@
+{
+  "name": "promptdot",
+  "displayName": "PromptDot",
+  "description": "Notebook-like editing experience for .prompt.ts files",
+  "version": "0.0.1",
+  "publisher": "promptdot",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCustomEditor:promptdot.editor"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "promptdot.editor",
+        "displayName": "PromptDot Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.prompt.ts"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "promptdot.openAsText",
+        "title": "Open as Text",
+        "icon": "$(code)"
+      },
+      {
+        "command": "promptdot.openAsPromptDot",
+        "title": "Open in PromptDot Editor",
+        "icon": "$(notebook)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "promptdot.openAsText",
+          "when": "activeCustomEditorId == 'promptdot.editor'",
+          "group": "navigation"
+        },
+        {
+          "command": "promptdot.openAsPromptDot",
+          "when": "resourceFilename =~ /\\.prompt\\.ts$/",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "npm run build:extension && npm run build:webview",
+    "build:extension": "node esbuild.js",
+    "build:webview": "cd webview && npm run build",
+    "watch": "node esbuild.js --watch",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.19.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  }
+}
