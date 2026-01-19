@@ -115,6 +115,219 @@ describe('generator', () => {
 
       expect(result).toContain('C:\\\\Users\\\\name');
     });
+
+    it('should convert {{var}} interpolation to ${var}', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      expect(result).toContain('Hello ${userName}!');
+      expect(result).not.toContain('{{userName}}');
+    });
+
+    it('should generate input types for blocks with inputs', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [
+              { name: 'userName', type: 'string' },
+              { name: 'isAdmin', type: 'boolean', optional: true },
+            ],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      expect(result).toContain('export type GreetingInputs = {');
+      expect(result).toContain('userName: string;');
+      expect(result).toContain('isAdmin?: boolean;');
+    });
+
+    it('should generate function with destructured inputs', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      expect(result).toContain('export function greeting({ userName }: GreetingInputs): string {');
+    });
+
+    it('should generate PromptInputs type when blocks have inputs', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      expect(result).toContain('export type PromptInputs = {');
+      expect(result).toContain('export function prompt(inputs: PromptInputs): string {');
+    });
+
+    it('should pass inputs to named block functions in prompt()', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [
+              { name: 'userName', type: 'string' },
+              { name: 'isAdmin', type: 'boolean' },
+            ],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      expect(result).toContain('greeting({ userName: inputs.userName, isAdmin: inputs.isAdmin })');
+    });
+
+    it('should aggregate inputs from multiple blocks', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+          {
+            id: 'def',
+            name: 'farewell',
+            text: 'Goodbye {{userName}}, count: {{count}}',
+            inputs: [
+              { name: 'userName', type: 'string' },
+              { name: 'count', type: 'number' },
+            ],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      // PromptInputs should have both userName and count
+      expect(result).toContain('export type PromptInputs = {');
+      expect(result).toMatch(/PromptInputs[\s\S]*userName: string/);
+      expect(result).toMatch(/PromptInputs[\s\S]*count: number/);
+    });
+
+    it('should handle blocks without inputs alongside blocks with inputs', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: 'intro',
+            text: 'Welcome to the app!',
+          },
+          {
+            id: 'def',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      // intro should not have inputs type
+      expect(result).not.toContain('IntroInputs');
+      expect(result).toContain('export function intro(): string {');
+
+      // greeting should have inputs
+      expect(result).toContain('export type GreetingInputs = {');
+      expect(result).toContain('export function greeting({ userName }: GreetingInputs): string {');
+
+      // prompt() should still have inputs
+      expect(result).toContain('export type PromptInputs = {');
+      expect(result).toContain('intro()');
+      expect(result).toContain('greeting({ userName: inputs.userName })');
+    });
+
+    it('should use inputs. prefix for interpolation in unnamed inlined blocks', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: '',
+            text: 'Hello {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      // Inlined block should use inputs.userName, not just userName
+      expect(result).toContain('`Hello ${inputs.userName}!`');
+      expect(result).not.toContain('`Hello ${userName}!`');
+    });
+
+    it('should use inputs. prefix for mixed named and unnamed blocks with inputs', () => {
+      const metadata: PromptDotMetadata = {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'abc',
+            name: '',
+            text: 'Welcome {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+          {
+            id: 'def',
+            name: 'greeting',
+            text: 'Hello {{userName}}!',
+            inputs: [{ name: 'userName', type: 'string' }],
+          },
+        ],
+      };
+
+      const result = generateCodeSection(metadata);
+
+      // Named function should use destructured parameter
+      expect(result).toContain('export function greeting({ userName }: GreetingInputs)');
+      expect(result).toContain('return `Hello ${userName}!`');
+
+      // Inlined block in prompt() should use inputs. prefix
+      expect(result).toContain('`Welcome ${inputs.userName}!`');
+    });
   });
 
   describe('generateFile', () => {

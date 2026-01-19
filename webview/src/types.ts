@@ -3,10 +3,17 @@
  * Duplicated from src/types.ts to avoid complex build setup.
  */
 
+export interface BlockInput {
+  name: string;
+  type: string;
+  optional?: boolean;
+}
+
 export interface Block {
   id: string;
   name: string;
   text: string;
+  inputs?: BlockInput[];
 }
 
 export interface PromptDotMetadata {

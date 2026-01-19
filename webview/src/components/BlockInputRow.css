@@ -1,0 +1,96 @@
+.block-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  flex-wrap: wrap;
+}
+
+.block-input-row-error {
+  background-color: var(--vscode-inputValidation-errorBackground, rgba(255, 0, 0, 0.1));
+  border-radius: 3px;
+  padding: 4px 8px;
+  margin: 0 -8px;
+}
+
+.block-input-name {
+  flex: 1;
+  min-width: 100px;
+  padding: 4px 8px;
+  border: 1px solid var(--vscode-input-border, #444);
+  background-color: var(--vscode-input-background, #1e1e1e);
+  color: var(--vscode-input-foreground, #fff);
+  border-radius: 3px;
+  outline: none;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.block-input-name:focus {
+  border-color: var(--vscode-focusBorder, #007acc);
+}
+
+.block-input-name::placeholder {
+  color: var(--vscode-input-placeholderForeground, #666);
+}
+
+.block-input-type {
+  width: 90px;
+  padding: 4px 6px;
+  border: 1px solid var(--vscode-input-border, #444);
+  background-color: var(--vscode-input-background, #1e1e1e);
+  color: var(--vscode-input-foreground, #fff);
+  border-radius: 3px;
+  outline: none;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.block-input-type:focus {
+  border-color: var(--vscode-focusBorder, #007acc);
+}
+
+.block-input-optional {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground, #888);
+  cursor: pointer;
+  user-select: none;
+}
+
+.block-input-optional input[type="checkbox"] {
+  margin: 0;
+  cursor: pointer;
+}
+
+.block-input-optional span {
+  white-space: nowrap;
+}
+
+.block-input-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, #888);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.block-input-delete:hover {
+  background-color: var(--vscode-inputValidation-errorBackground, rgba(255, 0, 0, 0.2));
+  color: var(--vscode-errorForeground, #f48771);
+}
+
+.block-input-error-text {
+  width: 100%;
+  font-size: 11px;
+  color: var(--vscode-errorForeground, #f48771);
+  margin-top: 2px;
+}

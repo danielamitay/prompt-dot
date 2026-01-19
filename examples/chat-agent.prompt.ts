@@ -5,7 +5,13 @@
 //     {
 //       "id": "b1c2d3e4",
 //       "name": "",
-//       "text": "You are a helpful AI assistant that helps users with their questions."
+//       "text": "You are a helpful AI assistant that helps users with their questions. You are currently speaking to {{username}}",
+//       "inputs": [
+//         {
+//           "name": "username",
+//           "type": "string"
+//         }
+//       ]
 //     },
 //     {
 //       "id": "c2d3e4f5",
@@ -22,6 +28,10 @@
 // </promptdot>
 
 // <promptdot:generated>
+export type PromptInputs = {
+  username: string;
+};
+
 export function goals(): string {
   return `Your goals:
 - Be helpful and informative
@@ -36,9 +46,9 @@ export function guidelines(): string {
 - Provide sources when possible`;
 }
 
-export function prompt(): string {
+export function prompt(inputs: PromptInputs): string {
   return [
-    `You are a helpful AI assistant that helps users with their questions.`,
+    `You are a helpful AI assistant that helps users with their questions. You are currently speaking to ${inputs.username}`,
     goals(),
     guidelines()
   ].join("\n\n");

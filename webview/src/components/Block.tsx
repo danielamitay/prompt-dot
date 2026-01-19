@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import type { Block as BlockType } from '../types';
+import type { Block as BlockType, BlockInput } from '../types';
 import { ConfirmDialog } from './ConfirmDialog';
+import { BlockInputRow } from './BlockInputRow';
+import { isValidIdentifier } from '../validation';
 import './Block.css';
 
 interface BlockProps {
@@ -28,9 +30,11 @@ export function Block({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [localText, setLocalText] = useState(block.text);
   const [localName, setLocalName] = useState(block.name);
+  const [localInputs, setLocalInputs] = useState<BlockInput[]>(block.inputs || []);
   const [canDrag, setCanDrag] = useState(false);
   const [showNewAnimation, setShowNewAnimation] = useState(isNew);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [inputsExpanded, setInputsExpanded] = useState((block.inputs?.length || 0) > 0);
 
   // Clear new animation after it plays
   useEffect(() => {
@@ -44,7 +48,8 @@ export function Block({
   useEffect(() => {
     setLocalText(block.text);
     setLocalName(block.name);
-  }, [block.text, block.name]);
+    setLocalInputs(block.inputs || []);
+  }, [block.text, block.name, block.inputs]);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -64,6 +69,51 @@ export function Block({
     setLocalName(value);
     onUpdate({ ...block, name: value });
   };
+
+  const handleAddInput = () => {
+    const newInput: BlockInput = { name: '', type: 'string' };
+    const newInputs = [...localInputs, newInput];
+    setLocalInputs(newInputs);
+    onUpdate({ ...block, inputs: newInputs });
+    setInputsExpanded(true);
+  };
+
+  const handleUpdateInput = (index: number, input: BlockInput) => {
+    const newInputs = [...localInputs];
+    newInputs[index] = input;
+    setLocalInputs(newInputs);
+    onUpdate({ ...block, inputs: newInputs });
+  };
+
+  const handleDeleteInput = (index: number) => {
+    const newInputs = localInputs.filter((_, i) => i !== index);
+    setLocalInputs(newInputs);
+    onUpdate({ ...block, inputs: newInputs.length > 0 ? newInputs : undefined });
+  };
+
+  const getInputError = (input: BlockInput, index: number): string | undefined => {
+    if (!input.name) return undefined;
+    if (!isValidIdentifier(input.name)) {
+      return 'Invalid identifier';
+    }
+    const duplicate = localInputs.findIndex(
+      (other, i) => i !== index && other.name === input.name
+    );
+    if (duplicate !== -1) {
+      return 'Duplicate name';
+    }
+    return undefined;
+  };
+
+  const getNameError = (): string | undefined => {
+    if (!localName) return undefined;
+    if (!isValidIdentifier(localName)) {
+      return 'Invalid function name';
+    }
+    return undefined;
+  };
+
+  const nameError = getNameError();
 
   const classNames = ['block'];
   if (isDragging) classNames.push('block-dragging');
@@ -102,13 +152,16 @@ export function Block({
           </svg>
         </div>
 
-        <input
-          type="text"
-          className="block-name-input"
-          placeholder="Function name (optional)"
-          value={localName}
-          onChange={(e) => handleNameChange(e.target.value)}
-        />
+        <div className="block-name-wrapper">
+          <input
+            type="text"
+            className={`block-name-input${nameError ? ' block-name-input-error' : ''}`}
+            placeholder="Function name (optional)"
+            value={localName}
+            onChange={(e) => handleNameChange(e.target.value)}
+          />
+          {nameError && <div className="block-name-error">{nameError}</div>}
+        </div>
 
         <div className="block-actions">
           <button
@@ -132,13 +185,58 @@ export function Block({
         </div>
       </div>
 
+      <div className="block-inputs-section">
+        <div className="block-inputs-header">
+          <button
+            className="block-inputs-toggle"
+            onClick={() => setInputsExpanded(!inputsExpanded)}
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              style={{ transform: inputsExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+            >
+              <path d="M6 4l4 4-4 4V4z" />
+            </svg>
+            <span>INPUTS</span>
+            {localInputs.length > 0 && (
+              <span className="block-inputs-count">({localInputs.length})</span>
+            )}
+          </button>
+          <button className="block-inputs-add" onClick={handleAddInput}>
+            + Add Input
+          </button>
+        </div>
+
+        {inputsExpanded && (
+          <div className="block-inputs-list">
+            {localInputs.map((input, index) => (
+              <BlockInputRow
+                key={index}
+                input={input}
+                onUpdate={(updated) => handleUpdateInput(index, updated)}
+                onDelete={() => handleDeleteInput(index)}
+                error={getInputError(input, index)}
+              />
+            ))}
+            {localInputs.length === 0 && (
+              <div className="block-inputs-empty">
+                No inputs defined. Click "+ Add Input" to add one.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       <div className="block-body">
         <textarea
           ref={textareaRef}
           className="block-text-editor"
           value={localText}
           onChange={(e) => handleTextChange(e.target.value)}
-          placeholder="Enter prompt text..."
+          placeholder="Enter prompt text... Use {{varName}} to reference inputs."
           rows={3}
         />
       </div>

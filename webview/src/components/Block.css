@@ -55,8 +55,15 @@
   cursor: grabbing;
 }
 
-.block-name-input {
+.block-name-wrapper {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.block-name-input {
+  width: 100%;
   padding: 4px 8px;
   border: 1px solid var(--vscode-input-border, #444);
   background-color: var(--vscode-input-background, #1e1e1e);
@@ -71,6 +78,19 @@
 
 .block-name-input::placeholder {
   color: var(--vscode-input-placeholderForeground, #666);
+}
+
+.block-name-input-error {
+  border-color: var(--vscode-inputValidation-errorBorder, #f48771);
+}
+
+.block-name-input-error:focus {
+  border-color: var(--vscode-inputValidation-errorBorder, #f48771);
+}
+
+.block-name-error {
+  font-size: 11px;
+  color: var(--vscode-errorForeground, #f48771);
 }
 
 .block-actions {
@@ -104,6 +124,74 @@
 .block-action-btn-delete:hover:not(:disabled) {
   background-color: var(--vscode-inputValidation-errorBackground, rgba(255, 0, 0, 0.2));
   color: var(--vscode-errorForeground, #f48771);
+}
+
+/* Inputs section */
+.block-inputs-section {
+  border-bottom: 1px solid var(--vscode-panel-border, #444);
+}
+
+.block-inputs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background-color: var(--vscode-sideBar-background, rgba(255, 255, 255, 0.02));
+}
+
+.block-inputs-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, #888);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.block-inputs-toggle:hover {
+  background-color: var(--vscode-toolbar-hoverBackground, rgba(255, 255, 255, 0.1));
+  color: var(--vscode-foreground, #fff);
+}
+
+.block-inputs-toggle svg {
+  transition: transform 0.15s ease;
+}
+
+.block-inputs-count {
+  font-weight: normal;
+  opacity: 0.7;
+}
+
+.block-inputs-add {
+  padding: 2px 8px;
+  border: none;
+  background: transparent;
+  color: var(--vscode-textLink-foreground, #3794ff);
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.block-inputs-add:hover {
+  background-color: var(--vscode-toolbar-hoverBackground, rgba(255, 255, 255, 0.1));
+}
+
+.block-inputs-list {
+  padding: 8px 12px;
+  background-color: var(--vscode-sideBar-background, rgba(255, 255, 255, 0.02));
+}
+
+.block-inputs-empty {
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground, #666);
+  font-style: italic;
+  padding: 4px 0;
 }
 
 .block-body {

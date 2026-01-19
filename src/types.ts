@@ -1,4 +1,16 @@
 /**
+ * A typed input for a block.
+ */
+export interface BlockInput {
+  /** Input parameter name (must be valid TS identifier) */
+  name: string;
+  /** Input type: string, number, boolean, string[], number[] */
+  type: string;
+  /** Whether this input is optional */
+  optional?: boolean;
+}
+
+/**
  * A single block in a PromptDot file.
  */
 export interface Block {
@@ -8,6 +20,8 @@ export interface Block {
   name: string;
   /** The prompt text content */
   text: string;
+  /** Typed inputs for the block */
+  inputs?: BlockInput[];
 }
 
 /**

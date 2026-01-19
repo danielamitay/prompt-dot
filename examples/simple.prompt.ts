@@ -10,7 +10,7 @@
 //     {
 //       "id": "87342099-297c-4057-8caf-ef303b35290b",
 //       "name": "goal",
-//       "text": "Something"
+//       "text": "Something useful!"
 //     }
 //   ]
 // }
@@ -18,7 +18,7 @@
 
 // <promptdot:generated>
 export function goal(): string {
-  return `Something`;
+  return `Something useful!`;
 }
 
 export function prompt(): string {
