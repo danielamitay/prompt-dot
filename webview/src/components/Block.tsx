@@ -4,28 +4,30 @@ import './Block.css';
 
 interface BlockProps {
   block: BlockType;
-  index: number;
-  totalBlocks: number;
   onUpdate: (block: BlockType) => void;
   onDelete: () => void;
   onDuplicate: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  onDragOver: () => void;
+  isDragging: boolean;
 }
 
 export function Block({
   block,
-  index,
-  totalBlocks,
   onUpdate,
   onDelete,
   onDuplicate,
-  onMoveUp,
-  onMoveDown,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  isDragging,
 }: BlockProps) {
+  const blockRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [localText, setLocalText] = useState(block.text);
   const [localName, setLocalName] = useState(block.name);
+  const [canDrag, setCanDrag] = useState(false);
 
   // Sync local state when block changes externally
   useEffect(() => {
@@ -52,21 +54,40 @@ export function Block({
     onUpdate({ ...block, name: value });
   };
 
-  const generatedSignature = block.name
-    ? `export function ${block.name}(): string`
-    : '(inlined in prompt())';
-
   return (
-    <div className="block">
+    <div
+      ref={blockRef}
+      className={`block ${isDragging ? 'block-dragging' : ''}`}
+      draggable={canDrag}
+      onDragStart={(e) => {
+        if (blockRef.current) {
+          e.dataTransfer.effectAllowed = 'move';
+          // Offset so cursor is over the drag handle area
+          e.dataTransfer.setDragImage(blockRef.current, 24, 20);
+        }
+        onDragStart();
+      }}
+      onDragEnd={() => {
+        setCanDrag(false);
+        onDragEnd();
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        onDragOver();
+      }}
+    >
       <div className="block-header">
-        <div className="block-drag-handle" title="Drag to reorder">
+        <div
+          className="block-drag-handle"
+          title="Drag to reorder"
+          onMouseDown={() => setCanDrag(true)}
+          onMouseUp={() => setCanDrag(false)}
+          onMouseLeave={() => setCanDrag(false)}
+        >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <circle cx="5" cy="4" r="1.5" />
-            <circle cx="11" cy="4" r="1.5" />
-            <circle cx="5" cy="8" r="1.5" />
-            <circle cx="11" cy="8" r="1.5" />
-            <circle cx="5" cy="12" r="1.5" />
-            <circle cx="11" cy="12" r="1.5" />
+            <rect x="2" y="4" width="12" height="1.5" rx="0.75" />
+            <rect x="2" y="7.25" width="12" height="1.5" rx="0.75" />
+            <rect x="2" y="10.5" width="12" height="1.5" rx="0.75" />
           </svg>
         </div>
 
@@ -79,26 +100,6 @@ export function Block({
         />
 
         <div className="block-actions">
-          <button
-            className="block-action-btn"
-            onClick={onMoveUp}
-            disabled={index === 0}
-            title="Move up"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M8 4l4 4H9v4H7V8H4l4-4z" />
-            </svg>
-          </button>
-          <button
-            className="block-action-btn"
-            onClick={onMoveDown}
-            disabled={index === totalBlocks - 1}
-            title="Move down"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M8 12l-4-4h3V4h2v4h3l-4 4z" />
-            </svg>
-          </button>
           <button
             className="block-action-btn"
             onClick={onDuplicate}
@@ -129,10 +130,6 @@ export function Block({
           placeholder="Enter prompt text..."
           rows={3}
         />
-      </div>
-
-      <div className="block-footer">
-        <code className="block-signature">{generatedSignature}</code>
       </div>
     </div>
   );

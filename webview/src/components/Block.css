@@ -1,8 +1,14 @@
 .block {
+  position: relative;
   border: 1px solid var(--vscode-panel-border, #444);
   border-radius: 4px;
   background-color: var(--vscode-editor-background);
   margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.block-dragging {
+  opacity: 0.5;
 }
 
 .block-header {
@@ -19,6 +25,15 @@
   color: var(--vscode-descriptionForeground, #888);
   display: flex;
   align-items: center;
+  padding: 4px;
+  border-radius: 3px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.block-drag-handle:hover {
+  background-color: var(--vscode-toolbar-hoverBackground, rgba(255, 255, 255, 0.1));
+  color: var(--vscode-foreground, #fff);
 }
 
 .block-drag-handle:active {
@@ -99,15 +114,4 @@
 
 .block-text-editor::placeholder {
   color: var(--vscode-input-placeholderForeground, #666);
-}
-
-.block-footer {
-  padding: 8px 12px;
-  border-top: 1px solid var(--vscode-panel-border, #444);
-  background-color: var(--vscode-sideBar-background, rgba(255, 255, 255, 0.03));
-}
-
-.block-signature {
-  font-size: 11px;
-  color: var(--vscode-descriptionForeground, #888);
 }
